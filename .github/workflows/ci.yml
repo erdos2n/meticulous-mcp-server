@@ -26,6 +26,9 @@ jobs:
       - name: Build (tsc)
         run: npm run build
 
+      - name: Test machine authorization
+        run: npm test
+
       # ── Smoke test: start the HTTP server and verify /health ──────────────
       # We pass dummy env vars — the server validates them at startup.
       # If the process crashes (bad import, syntax error, etc.) the curl fails.

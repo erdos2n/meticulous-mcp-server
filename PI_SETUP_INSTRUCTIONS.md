@@ -280,5 +280,6 @@ cd ~/meticulous-mcp-server && just deploy
 | `just status` shows failed | `just logs` for error details |
 | Health check returns connection refused | Service not running — `just enable` or `just restart` |
 | Tool calls return machine connection error | Check `METICULOUS_IP` in `.env`; verify with `curl http://192.168.x.x` from the Pi |
+| Tools say the machine requires authorization | Ask Claude to pair with the machine, then tap Allow on its screen. `get_device_info` works without pairing, so it doesn't prove access |
 | 401 / auth error in claude.ai | Verify `OAUTH_CLIENT_ID` matches "token secret id" and `MCP_AUTH_TOKEN` matches "token secret key" |
 | Cloudflare URL not reachable | Tunnel may have restarted (URL changes); re-run `cloudflared tunnel --url http://localhost:3000` |

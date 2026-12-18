@@ -34,6 +34,14 @@ Replace `192.168.x.x` with your machine's local IP (find it in your router or th
 
 ---
 
+## Pairing with the machine
+
+Newer Meticulous firmware only accepts requests from devices you have approved. Stand at the machine, ask Claude to *"pair with my machine"*, and tap **Allow** within 60 seconds. You can also pass the code from the machine's own "Pair a device" screen.
+
+You only do this once per computer running the server. The token is saved to `~/.meticulous-mcp/machine-token.json`, readable only by your user. Pair again if you sign out all devices on the machine or change `METICULOUS_IP`. Firmware without authorization keeps working as before.
+
+---
+
 ## What you can do
 
 ```
@@ -80,6 +88,12 @@ The grinder settings and diary are stored as plain files in `~/.meticulous-mcp/`
 | `get_settings` | Read machine settings |
 | `update_setting` | Change machine settings |
 | `get_notifications` | Pending or acknowledged machine notifications |
+
+### Machine authorization
+| Tool | What it does |
+|---|---|
+| `get_machine_auth_status` | Whether the machine requires authorization and this server is paired |
+| `pair_machine` | Show an Allow / Deny prompt on the machine, or redeem a pairing code |
 
 ### Profiles
 | Tool | What it does |
@@ -140,7 +154,8 @@ See **[LLM_SETUP.md](./LLM_SETUP.md)** for all installation paths — laptop, cl
 ```
 meticulous-mcp-server/
 ├── src/
-│   ├── server.ts          # All 25 MCP tools + machine logic
+│   ├── server.ts          # MCP tools + machine logic
+│   ├── machine-auth.ts    # Pairing with the machine + token storage
 │   ├── index.ts           # stdio entry point (laptop / Claude Desktop / Claude Code)
 │   └── http.ts            # HTTP entry point (Pi / Cloudflare / claude.ai)
 ├── dist/                  # Compiled output

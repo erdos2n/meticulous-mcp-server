@@ -13,8 +13,9 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import { join } from "path";
 import { homedir } from "os";
 import { registerCompositeTools } from "./tools/composite.js";
+import { createMachineApi, registerMachineAuthTools } from "./machine-auth.js";
 
-type ApiConstructor = new (options?: unknown, base_url?: string) => any;
+type ApiConstructor = new (options?: unknown, base_url?: string, token?: string) => any;
 const ApiClient = (Api as unknown as { default?: ApiConstructor }).default ?? (Api as unknown as ApiConstructor);
 
 // ============================================================
@@ -38,7 +39,7 @@ const BASE_URL = MACHINE_IP.startsWith("http")
   : `http://${MACHINE_IP}`;
 
 // Fresh Api instance per call — avoids stale socket state
-const getApi = () => new ApiClient(undefined, BASE_URL);
+const getApi = () => createMachineApi(ApiClient, BASE_URL);
 
 // ============================================================
 // RECIPE VALIDATION & REPAIR
@@ -205,6 +206,9 @@ You are connected to a Meticulous home espresso machine via MCP.
 
 ## Your role
 Help the user dial in their espresso by analyzing shots, interpreting tasting feedback, and generating or tweaking recipes. You handle all the machine interaction — the user just pulls shots and tells you how they taste.
+
+## Machine authorization
+If a tool reports that the machine requires authorization, call pair_machine. It puts an Allow / Deny prompt on the machine for 60 seconds, so make sure the user is standing at it before you call.
 
 ## Dial-in workflow
 1. Call get_grinder_context to recall the current grinder and setting for each profile.
@@ -1006,6 +1010,12 @@ server.tool(
 // ============================================================
 
 registerCompositeTools(server, getApi, validateProfile, repairProfile);
+
+// ============================================================
+// MACHINE AUTHORIZATION TOOLS
+// ============================================================
+
+registerMachineAuthTools(server, getApi, BASE_URL);
 
 return server;
 }
